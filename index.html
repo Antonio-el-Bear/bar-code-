@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management & Barcode Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-barcode"></i> Inventory Management System</h1>
+                <div class="header-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-boxes"></i>
+                        <div>
+                            <span class="stat-value" id="totalItems">0</span>
+                            <span class="stat-label">Total Items</span>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <span class="stat-value" id="lowStockCount">0</span>
+                            <span class="stat-label">Low Stock</span>
+                        </div>
+                    </div>
+                    <div class="stat-card success">
+                        <i class="fas fa-dollar-sign"></i>
+                        <div>
+                            <span class="stat-value" id="totalValue">$0</span>
+                            <span class="stat-label">Total Value</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <nav>
+                    <button class="nav-btn active" data-view="dashboard">
+                        <i class="fas fa-home"></i> Dashboard
+                    </button>
+                    <button class="nav-btn" data-view="add-item">
+                        <i class="fas fa-plus-circle"></i> Add Item
+                    </button>
+                    <button class="nav-btn" data-view="inventory">
+                        <i class="fas fa-warehouse"></i> Inventory
+                    </button>
+                    <button class="nav-btn" data-view="purchase">
+                        <i class="fas fa-shopping-cart"></i> Record Purchase
+                    </button>
+                    <button class="nav-btn" data-view="history">
+                        <i class="fas fa-history"></i> Purchase History
+                    </button>
+                    <button class="nav-btn" data-view="barcode-gen">
+                        <i class="fas fa-qrcode"></i> Barcode Generator
+                    </button>
+                    <button class="nav-btn" data-view="reports">
+                        <i class="fas fa-chart-line"></i> Reports
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Dashboard View -->
+                <section class="view active" id="dashboard">
+                    <h2>Dashboard Overview</h2>
+                    
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <h3><i class="fas fa-chart-pie"></i> Inventory Summary</h3>
+                            <div class="summary-stats">
+                                <div class="summary-item">
+                                    <span class="label">Total Categories:</span>
+                                    <span class="value" id="totalCategories">0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">Out of Stock:</span>
+                                    <span class="value danger" id="outOfStock">0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">Avg Stock Level:</span>
+                                    <span class="value" id="avgStock">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <h3><i class="fas fa-bell"></i> Recent Alerts</h3>
+                            <div id="recentAlerts" class="alerts-list">
+                                <p class="no-data">No alerts at the moment</p>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card full-width">
+                            <h3><i class="fas fa-exclamation-circle"></i> Items Requiring Attention</h3>
+                            <div id="attentionItems" class="attention-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Add Item View -->
+                <section class="view" id="add-item">
+                    <h2>Add New Item</h2>
+                    <form id="addItemForm" class="form-card">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="itemName">Item Name *</label>
+                                <input type="text" id="itemName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="itemSKU">SKU/Barcode *</label>
+                                <input type="text" id="itemSKU" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="itemCategory">Category *</label>
+                                <select id="itemCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Clothing">Clothing</option>
+                                    <option value="Food">Food & Beverages</option>
+                                    <option value="Hardware">Hardware</option>
+                                    <option value="Office">Office Supplies</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="itemUnit">Unit of Measure *</label>
+                                <select id="itemUnit" required>
+                                    <option value="pieces">Pieces</option>
+                                    <option value="kg">Kilograms</option>
+                                    <option value="liters">Liters</option>
+                                    <option value="boxes">Boxes</option>
+                                    <option value="packs">Packs</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="itemPrice">Unit Price ($) *</label>
+                                <input type="number" id="itemPrice" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="itemQuantity">Initial Quantity *</label>
+                                <input type="number" id="itemQuantity" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="itemMinStock">Minimum Stock Level *</label>
+                                <input type="number" id="itemMinStock" min="0" required>
+                                <small>Alert will trigger when stock falls below this level</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="itemReorderQty">Reorder Quantity</label>
+                                <input type="number" id="itemReorderQty" min="0">
+                                <small>Suggested quantity to reorder</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemSupplier">Supplier</label>
+                            <input type="text" id="itemSupplier">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemDescription">Description</label>
+                            <textarea id="itemDescription" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add Item
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="fas fa-undo"></i> Reset
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Inventory View -->
+                <section class="view" id="inventory">
+                    <div class="section-header">
+                        <h2>Inventory List</h2>
+                        <div class="search-filter">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInventory" placeholder="Search items...">
+                            </div>
+                            <select id="filterCategory" class="filter-select">
+                                <option value="">All Categories</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Food">Food & Beverages</option>
+                                <option value="Hardware">Hardware</option>
+                                <option value="Office">Office Supplies</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <select id="filterStock" class="filter-select">
+                                <option value="">All Stock Levels</option>
+                                <option value="low">Low Stock</option>
+                                <option value="out">Out of Stock</option>
+                                <option value="normal">Normal Stock</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>SKU</th>
+                                    <th>Item Name</th>
+                                    <th>Category</th>
+                                    <th>Quantity</th>
+                                    <th>Unit Price</th>
+                                    <th>Total Value</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTableBody">
+                                <tr>
+                                    <td colspan="8" class="no-data">No items in inventory</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Purchase View -->
+                <section class="view" id="purchase">
+                    <h2>Record Purchase</h2>
+                    <form id="purchaseForm" class="form-card">
+                        <div class="form-group">
+                            <label for="purchaseItem">Select Item *</label>
+                            <select id="purchaseItem" required>
+                                <option value="">Choose an item...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="purchaseQuantity">Quantity Purchased *</label>
+                                <input type="number" id="purchaseQuantity" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="purchaseDate">Purchase Date *</label>
+                                <input type="date" id="purchaseDate" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="purchaseNotes">Notes</label>
+                            <textarea id="purchaseNotes" rows="3" placeholder="Optional notes about this purchase..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-shopping-cart"></i> Record Purchase
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Purchase History View -->
+                <section class="view" id="history">
+                    <div class="section-header">
+                        <h2>Purchase History</h2>
+                        <div class="search-filter">
+                            <input type="date" id="filterStartDate" class="filter-select">
+                            <input type="date" id="filterEndDate" class="filter-select">
+                            <button class="btn btn-secondary" id="filterHistoryBtn">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button class="btn btn-secondary" id="clearFilterBtn">
+                                <i class="fas fa-times"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Item</th>
+                                    <th>SKU</th>
+                                    <th>Quantity</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <tr>
+                                    <td colspan="5" class="no-data">No purchase history</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Barcode Generator View -->
+                <section class="view" id="barcode-gen">
+                    <h2>Barcode Generator</h2>
+                    <div class="form-card">
+                        <div class="form-group">
+                            <label for="barcodeData">Enter Barcode Data *</label>
+                            <input type="text" id="barcodeData" placeholder="e.g., ABC-abc-1234">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="barcodeType">Barcode Type</label>
+                                <select id="barcodeType">
+                                    <option value="Code128">Code 128 (Default)</option>
+                                    <option value="EAN13">EAN-13</option>
+                                    <option value="UPCA">UPC-A</option>
+                                    <option value="QRCode">QR Code</option>
+                                    <option value="Code39">Code 39</option>
+                                    <option value="DataMatrix">Data Matrix</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="barcodeWidth">Width (px)</label>
+                                <input type="number" id="barcodeWidth" value="200" min="100" max="600">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" id="generateBarcodeBtn">
+                            <i class="fas fa-qrcode"></i> Generate Barcode
+                        </button>
+
+                        <div id="barcodeResult" class="barcode-result" style="display: none;">
+                            <h3>Generated Barcode</h3>
+                            <div class="barcode-display">
+                                <img id="barcodeImage" alt="Generated Barcode">
+                            </div>
+                            <div class="barcode-actions">
+                                <button class="btn btn-secondary" id="downloadBarcodeBtn">
+                                    <i class="fas fa-download"></i> Download
+                                </button>
+                                <button class="btn btn-secondary" id="printBarcodeBtn">
+                                    <i class="fas fa-print"></i> Print
+                                </button>
+                            </div>
+                            
+                            <!-- TEC-IT Attribution (Required) -->
+                            <div class="tec-it-attribution">
+                                <a href="https://www.tec-it.com" title="Barcode Software by TEC-IT" target="_blank">
+                                    TEC-IT Barcode Generator<br/>
+                                    <img alt="TEC-IT Barcode Software" border="0" 
+                                         src="http://www.tec-it.com/pics/banner/web/TEC-IT_Logo_75x75.gif">
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports View -->
+                <section class="view" id="reports">
+                    <h2>Reports & Analytics</h2>
+                    
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <h3><i class="fas fa-chart-bar"></i> Inventory Value by Category</h3>
+                            <div id="categoryReport" class="report-content"></div>
+                        </div>
+
+                        <div class="report-card">
+                            <h3><i class="fas fa-list"></i> Top 10 Most Valuable Items</h3>
+                            <div id="topItemsReport" class="report-content"></div>
+                        </div>
+
+                        <div class="report-card">
+                            <h3><i class="fas fa-truck"></i> Items by Supplier</h3>
+                            <div id="supplierReport" class="report-content"></div>
+                        </div>
+
+                        <div class="report-card">
+                            <h3><i class="fas fa-history"></i> Recent Purchase Activity</h3>
+                            <div id="purchaseActivityReport" class="report-content"></div>
+                        </div>
+                    </div>
+
+                    <div class="export-section">
+                        <button class="btn btn-primary" id="exportInventoryBtn">
+                            <i class="fas fa-file-export"></i> Export Inventory to CSV
+                        </button>
+                        <button class="btn btn-primary" id="exportHistoryBtn">
+                            <i class="fas fa-file-export"></i> Export History to CSV
+                        </button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for Edit Item -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Item</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <form id="editItemForm">
+                <input type="hidden" id="editItemId">
+                
+                <div class="form-group">
+                    <label for="editItemName">Item Name</label>
+                    <input type="text" id="editItemName" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editItemQuantity">Quantity</label>
+                        <input type="number" id="editItemQuantity" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editItemPrice">Unit Price ($)</label>
+                        <input type="number" id="editItemPrice" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editItemMinStock">Minimum Stock</label>
+                        <input type="number" id="editItemMinStock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editItemReorderQty">Reorder Quantity</label>
+                        <input type="number" id="editItemReorderQty" min="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editItemSupplier">Supplier</label>
+                    <input type="text" id="editItemSupplier">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="cancelEdit">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
